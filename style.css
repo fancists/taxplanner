@@ -378,3 +378,9 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .hero::before,.hero::after{display:none}
 .seg select{border:0;background:transparent;padding:7px 12px;border-radius:999px;cursor:pointer;font-size:14px;color:var(--muted);font-weight:500;min-height:44px;max-width:120px}
 .seg select.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+
+/* โหมดแอป (Add to Home Screen) บน iPhone: iOS ทำให้เนื้อหาใต้แถบสถานะลงมาอีกราว 50px จางและเบลอ
+   ดันหัวหน้าลงมาให้พ้นโซนนั้น (Safari ปกติไม่โดน เลยไม่เพิ่ม) */
+@media (display-mode: standalone){
+  .hero{padding-top:calc(14px + 48px)}
+}
