@@ -370,3 +370,6 @@ body{overflow-x:clip}
   .seg button,.sw button,.mini,.ghost,.hero .ghost,.hbtns .mini,.hbtns .ghost,.money,.rrow .txt,.rrow select.sel,.rrow .money{min-height:44px}
 }
 .dval.empty{background:var(--surface-2);color:var(--muted);border:1px dashed var(--line);font-weight:600}
+
+/* แถบทึบใต้ status bar ของ iPhone (โหมดแอป): กันเนื้อหาที่เลื่อนขึ้นไปโผล่เบลอใต้เวลา/สัญญาณ */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--hero);z-index:10;pointer-events:none}
