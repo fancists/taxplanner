@@ -619,7 +619,7 @@ function rebuild(){
   const years=[NOW_Y,NOW_Y-1];if(!years.includes(S.year))years.push(S.year);
   years.sort((a,b)=>b-a);
   for(const y of years){
-    seg.append(h('button',{type:'button','aria-pressed':S.year===y,onclick:()=>{
+    seg.append(h('button',{type:'button','aria-pressed':String(S.year===y),onclick:()=>{
       if(S.year===y)return;
       YS[S.year]=S;const tab=S.tab,dm=S.divMode;
       let n=YS[y];
