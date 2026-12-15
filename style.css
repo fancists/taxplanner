@@ -1,8 +1,8 @@
 :root{
   --bg:#f4f6f3; --surface:#ffffff; --surface-2:#f8faf8; --line:#e5ebe7; --ink:#24312c; --muted:#5f6f68;
-  --accent:#3f7d6c; --accent-2:#33695a; --accent-soft:#e8f1ed; --accent-ink:#ffffff;
+  --accent:#3f7d6c; --accent-text:#33695a; --accent-2:#33695a; --accent-soft:#e8f1ed; --accent-ink:#ffffff;
   --gold:#8f6d36; --gold-soft:#f8f1e2;
-  --owe:#a35b4b; --owe-soft:#f8ece8; --warn:#7f6330; --warn-soft:#f8f0dd;
+  --owe:#8f4a3b; --owe-soft:#f8ece8; --warn:#7f6330; --warn-soft:#f8f0dd;
   --hero:linear-gradient(135deg,#e3eee8 0%,#edf3ef 55%,#f4f6f3 100%); --hero-ink:#24312c; --hero-mute:#5d6e67;
   --res:linear-gradient(135deg,#3d6c60 0%,#4b7d6f 100%);
   --res-owe:linear-gradient(135deg,#94503f 0%,#a76350 100%);
@@ -14,7 +14,7 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#101614; --surface:#18211e; --surface-2:#141c19; --line:#28342f; --ink:#e4ece8; --muted:#97a8a1;
-    --accent:#7dbfa9; --accent-2:#9ad2bf; --accent-soft:#1c3029; --accent-ink:#0f1f1a;
+    --accent:#7dbfa9; --accent-text:#7dbfa9; --accent-2:#9ad2bf; --accent-soft:#1c3029; --accent-ink:#0f1f1a;
     --gold:#d8b878; --gold-soft:#322b18;
     --owe:#e0a090; --owe-soft:#352520; --warn:#d8b878; --warn-soft:#322b18;
     --hero:linear-gradient(135deg,#17251f 0%,#131d19 60%,#101614 100%); --hero-ink:#e4ece8; --hero-mute:#97a8a1;
@@ -42,7 +42,7 @@ button,label,summary,select{touch-action:manipulation}
 .brand{display:flex;align-items:center;gap:14px;margin-right:auto}
 .logo{flex:none;width:48px;height:48px;border-radius:15px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:25px;font-weight:600}
 .brand div{display:flex;flex-direction:column;line-height:1.25}
-.brand b{font-size:24px;font-weight:700;letter-spacing:-.015em}
+.brand b,.brand h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.015em}
 .brand div span{font-size:13.5px;color:var(--hero-mute)}
 .seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px}
 .seg button{border:0;background:transparent;padding:7px 16px;border-radius:999px;cursor:pointer;font-size:14px;color:var(--muted);font-weight:500}
@@ -58,7 +58,7 @@ main{min-width:0}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:16px;position:sticky;top:10px;z-index:6;background:var(--surface);border-radius:20px;padding:6px;box-shadow:var(--shadow);border:1px solid var(--line)}
 .tabs button{border:0;background:transparent;border-radius:15px;padding:9px 8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);text-align:left;line-height:1.25;transition:background .15s,color .15s}
 .tabs button:hover{background:var(--surface-2)}
-.tabs .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:13px;font-weight:700}
+.tabs .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);display:grid;place-items:center;font-size:13px;font-weight:700}
 .tabs .tt{display:flex;flex-direction:column;min-width:0}
 .tabs .tt b{font-size:15px;font-weight:600}
 .tabs .tt i{font-style:normal;font-size:12px;opacity:.75}
@@ -73,14 +73,14 @@ main{min-width:0}
 .chead{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
 .chead>div{min-width:0;flex:1}
 .chead .sub{margin-bottom:8px}
-.cnt{margin-left:auto;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:2px 10px;white-space:nowrap;align-self:center}
+.cnt{margin-left:auto;font-size:12px;font-weight:600;color:var(--accent-text);background:var(--accent-soft);border-radius:99px;padding:2px 10px;white-space:nowrap;align-self:center}
 .ico{flex:none;width:42px;height:42px;border-radius:13px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
 .ti{flex:none;width:36px;height:36px;border-radius:11px;background:var(--surface-2);color:var(--muted);display:grid;place-items:center;transition:background .15s,color .15s}
 .ti svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ditem.on .ti{background:var(--accent-soft);color:var(--accent)}
 @media (max-width:420px){.ti{display:none}}
 .ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tag{display:inline-block;font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent);border-radius:7px;padding:1px 9px;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent-text);border-radius:7px;padding:1px 9px;white-space:nowrap}
 .tag.warn{background:var(--warn-soft);color:var(--warn)}
 .hist-ov{position:fixed;inset:0;background:rgba(30,40,36,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
 .hist{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;max-width:560px;width:100%;max-height:82vh;max-height:82dvh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
@@ -174,7 +174,7 @@ details.more>.inner{padding:0 22px 22px;display:flex;flex-direction:column;gap:2
 .dtxt{flex:1;min-width:0}
 .dtxt b{display:block;font-weight:600;font-size:15.5px;line-height:1.35}
 .dtxt small{display:block;color:var(--muted);font-size:13px;line-height:1.45;margin-top:1px}
-.rd{flex:none;font-size:11px;font-weight:600;color:var(--accent);border-radius:7px;padding:0 7px;background:var(--accent-soft);white-space:nowrap}
+.rd{flex:none;font-size:11px;font-weight:600;color:var(--accent-text);border-radius:7px;padding:0 7px;background:var(--accent-soft);white-space:nowrap}
 .rd.chk{color:var(--warn);background:var(--warn-soft)}
 .rdnote{font-size:12.5px;color:var(--muted);line-height:1.55}
 .rdnote.chk{color:var(--warn)}
@@ -286,7 +286,7 @@ footer b{color:var(--ink)}
   .hero-in{gap:10px}
   .brand{flex:1 1 100%;gap:10px;margin-right:0}
   .logo{width:40px;height:40px;font-size:21px;border-radius:12px}
-  .brand b{font-size:19px}
+  .brand b,.brand h1{font-size:19px}
   .brand div span{font-size:12px}
   .seg{flex:1 1 100%;padding:3px}
   .seg button{flex:1;padding:9px 4px;font-size:13px;white-space:nowrap}
@@ -360,3 +360,7 @@ body{overflow-x:clip}
 }
 @media (prefers-reduced-motion:reduce){.stk>div{transition:none}}
 @media (min-width:980px){.tabs{box-shadow:0 -10px 0 0 var(--bg),var(--shadow)}}
+
+/* ข้อความสำหรับ screen reader เท่านั้น */
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.hist:focus{outline:none}

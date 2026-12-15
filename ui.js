@@ -526,6 +526,14 @@ function copySummary(){
   try{navigator.clipboard.writeText(t).then(done,()=>{b.textContent='คัดลอกไม่ได้ ลองเลือกข้อความเอง'})}catch(e){b.textContent='คัดลอกไม่ได้'}
 }
 
+/* ประกาศผลให้ screen reader หลังหยุดกรอกสักพัก (ไม่ประกาศทุกตัวอักษร และไม่ประกาศตอนเปิดหน้า) */
+let liveLast=null,liveT=0;
+function announce(t){
+  if(liveLast===null){liveLast=t;return}
+  if(t===liveLast)return;
+  liveLast=t;clearTimeout(liveT);
+  liveT=setTimeout(()=>{const l=$('#live');if(l)l.textContent=t},900);
+}
 /* ---------- side + bar ---------- */
 function renderSide(){
   const c=C,owe=c.diff>0;
@@ -547,6 +555,9 @@ function renderSide(){
   const bar2=$('#bar');
   bar2.className='bar'+(owe?' owe':'');
   bar2.innerHTML='<div><small>'+label+'</small><b>'+baht(Math.abs(c.diff))+'</b></div><em>ดูสรุป</em>';
+  const spoken=label+' '+fmt0(Math.abs(c.diff))+' บาท';
+  bar2.setAttribute('aria-label','ดูสรุปผลภาษี: '+spoken);
+  announce(spoken);
 }
 
 /* ---------- กู้คืนข้อมูล ---------- */
@@ -574,11 +585,19 @@ function showBar(msg){
     h('button',{type:'button',class:'mini',onclick:openHist},'ดูประวัติ'),
     h('button',{type:'button',class:'ghost',style:'padding:4px 12px;font-size:13px',onclick:hideBar},'ไม่ใช้'));
 }
-function closeHist(){const o=$('#histOv');if(o)o.remove()}
+let histOpener=null;
+function closeHist(){
+  const o=$('#histOv');if(!o)return;
+  o.remove();
+  const f=histOpener;histOpener=null;
+  if(f&&f.isConnected&&f.focus)f.focus({preventScroll:true});
+}
 function openHist(){
-  closeHist();
+  const was=$('#histOv');
+  if(!was)histOpener=document.activeElement;
+  if(was)was.remove();
   const H=loadH();
-  const box=h('div',{class:'hist',role:'dialog','aria-modal':'true','aria-label':'ประวัติข้อมูล'},
+  const box=h('div',{class:'hist',role:'dialog','aria-modal':'true','aria-label':'ประวัติข้อมูล',tabindex:'-1'},
     h('h2',{},'ประวัติข้อมูลที่เก็บไว้'),
     h('p',{class:'sub'},'แอปเก็บสำเนาข้อมูลที่กรอกไว้ให้ในเครื่องนี้ (สูงสุด 12 ชุด) ทุกครั้งที่กดเริ่มใหม่ นำเข้าตารางทับ หรือลบแถว และบันทึกอัตโนมัติระหว่างกรอก เลือกชุดที่ต้องการกู้คืนได้ ข้อมูลอยู่ในเครื่องนี้เท่านั้น'));
   if(!H.length)box.append(h('p',{class:'sub'},'ยังไม่มีข้อมูลที่เก็บไว้'));
@@ -592,7 +611,16 @@ function openHist(){
     H.length?h('button',{type:'button',class:'ghost',onclick:()=>{saveH([]);openHist()}},'ล้างประวัติทั้งหมด'):h('span'),
     h('button',{type:'button',class:'btn',onclick:closeHist},'ปิด')));
   const ov=h('div',{class:'hist-ov',id:'histOv',onclick:ev=>{if(ev.target===ov)closeHist()}},box);
+  ov.addEventListener('keydown',ev=>{
+    if(ev.key!=='Tab')return;
+    const f=[...box.querySelectorAll('button,summary,textarea,input,select,a[href]')].filter(e=>!e.disabled&&e.offsetParent!==null);
+    if(!f.length){ev.preventDefault();box.focus();return}
+    const first=f[0],last=f[f.length-1],act=document.activeElement;
+    if(ev.shiftKey&&(act===first||act===box)){ev.preventDefault();last.focus()}
+    else if(!ev.shiftKey&&act===last){ev.preventDefault();first.focus()}
+  });
   document.body.append(ov);
+  box.focus({preventScroll:true});
 }
 addEventListener('keydown',ev=>{if(ev.key==='Escape')closeHist()});
 
@@ -710,7 +738,7 @@ function rebuild(){
   }
   update();showTab();addStickyTitles();
 }
-$('#tabs').append(...TABS.map((t,i)=>h('button',{type:'button',role:'tab',onclick:()=>goTab(i)},h('span',{class:'n'},i+1),h('span',{class:'tt'},h('b',{},t[0]),h('i',{},t[1])))));
+$('#tabs').append(...TABS.map((t,i)=>h('button',{type:'button',role:'tab',id:'tab'+i,'aria-controls':'p'+i,onclick:()=>goTab(i)},h('span',{class:'n'},i+1),h('span',{class:'tt'},h('b',{},t[0]),h('i',{},t[1])))));
 $('#bar').addEventListener('click',()=>goTab(2));
 $('#resetBtn').addEventListener('click',()=>{pushSnap('ก่อนกดเริ่มใหม่');S=blank(S.year);S.example=false;rebuild();showBar('ล้างข้อมูลแล้ว')});
 $('#histBtn').addEventListener('click',openHist);
