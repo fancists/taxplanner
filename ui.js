@@ -760,4 +760,13 @@ $('#histBtn').addEventListener('click',openHist);
 rebuild();
 if(!hasData(S)&&loadH().length)showBar('พบข้อมูลที่เคยกรอกไว้');
 /* ติดตั้งเป็นแอป: service worker เก็บไฟล์ไว้ใช้ออฟไลน์ (ทำงานเมื่อเปิดผ่าน https) */
-if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+/* เลขเวอร์ชันที่หน้าจอ (ท้ายหน้า) ใช้เช็กว่าแอปที่ติดตั้งโหลดไฟล์ล่าสุดหรือยัง */
+const APP_VER='2026-12-15.9';
+{const f=document.querySelector('footer');if(f)f.append(h('div',{style:'margin-top:8px;opacity:.8'},'เวอร์ชันแอป '+APP_VER))}
+/* ติดตั้งเป็นแอป: service worker เก็บไฟล์ไว้ใช้ออฟไลน์ (ทำงานเมื่อเปิดผ่าน https)
+   พอมีเวอร์ชันใหม่เข้ามาแทน จะโหลดหน้าใหม่ให้อัตโนมัติ 1 ครั้ง (ไม่รีโหลดตอนติดตั้งครั้งแรก) */
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||reloaded)return;reloaded=true;location.reload()});
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update&&r.update()).catch(()=>{}));
+}
