@@ -359,3 +359,4 @@ body{overflow-x:clip}
   .stk>div{left:50%;right:auto;width:100vw;margin-left:-50vw;border-radius:0;padding:calc(9px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 9px max(18px,env(safe-area-inset-left))}
 }
 @media (prefers-reduced-motion:reduce){.stk>div{transition:none}}
+@media (min-width:980px){.tabs{box-shadow:0 -10px 0 0 var(--bg),var(--shadow)}}
