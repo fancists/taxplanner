@@ -651,6 +651,23 @@ function update(focusEl){
   if(S.tab===3)renderP3();
   save();
 }
+/* หัวข้อหมวดลอยค้าง: ตัวหัวการ์ดจริงเลื่อนพ้นจอเมื่อไร แถบชื่อหมวดจะโผล่ด้านบนจนกว่าการ์ดจะหมด */
+let stkIO=null;
+function addStickyTitles(){
+  if(stkIO){stkIO.disconnect();stkIO=null}
+  if(!('IntersectionObserver' in window))return;
+  const top=matchMedia('(max-width:979px)').matches?0:86;
+  stkIO=new IntersectionObserver(es=>{for(const e of es){
+    const bar=e.target._stk;if(bar)bar.classList.toggle('show',!e.isIntersecting&&e.boundingClientRect.height>0&&e.boundingClientRect.top<top+1);
+  }},{rootMargin:'-'+(top+1)+'px 0px 0px 0px'});
+  document.querySelectorAll('#p0>.card,#p1>.card').forEach(card=>{
+    const hd=card.querySelector(':scope>.chead h2');const ch=card.querySelector(':scope>.chead');
+    if(!hd||!ch)return;
+    const t=(hd.firstChild&&hd.firstChild.textContent||'').trim();if(!t)return;
+    const bar=h('div',{class:'stk','aria-hidden':'true'},h('div',{},t));
+    card.prepend(bar);ch._stk=bar;stkIO.observe(ch);
+  });
+}
 function rebuild(){
   const sy=window.scrollY;setTimeout(()=>window.scrollTo(0,sy),0);
   syncs.length=0;
@@ -669,7 +686,7 @@ function rebuild(){
       rebuild();save();
     }},'ปีภาษี '+y+(y===NOW_Y?' (วางแผน)':'')));
   }
-  update();showTab();
+  update();showTab();addStickyTitles();
 }
 $('#tabs').append(...TABS.map((t,i)=>h('button',{type:'button',role:'tab',onclick:()=>goTab(i)},h('span',{class:'n'},i+1),h('span',{class:'tt'},h('b',{},t[0]),h('i',{},t[1])))));
 $('#bar').addEventListener('click',()=>goTab(2));

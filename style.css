@@ -347,3 +347,10 @@ footer b{color:var(--ink)}
   .seg button{font-size:12.5px;padding:9px 2px}
 }
 [hidden]{display:none!important}
+
+/* หัวข้อหมวดลอยค้างตอนเลื่อน (สร้างด้วย JS: addStickyTitles) */
+.stk{position:sticky;top:86px;height:0;z-index:5;pointer-events:none}
+.stk>div{position:absolute;left:-23px;right:-23px;top:0;padding:9px 22px;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 6px 14px rgba(36,49,44,.08);font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(-6px);transition:opacity .15s,transform .15s}
+.stk.show>div{opacity:1;transform:none}
+@media (max-width:979px){.stk{top:0}.stk>div{padding-top:calc(9px + env(safe-area-inset-top))}}
+@media (prefers-reduced-motion:reduce){.stk>div{transition:none}}
