@@ -349,8 +349,13 @@ footer b{color:var(--ink)}
 [hidden]{display:none!important}
 
 /* หัวข้อหมวดลอยค้างตอนเลื่อน (สร้างด้วย JS: addStickyTitles) */
-.stk{position:sticky;top:86px;height:0;z-index:5;pointer-events:none}
+body{overflow-x:clip}
+.stk{position:sticky;top:var(--stk-top,86px);height:0;z-index:5;pointer-events:none}
 .stk>div{position:absolute;left:-23px;right:-23px;top:0;padding:9px 22px;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 6px 14px rgba(36,49,44,.08);font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(-6px);transition:opacity .15s,transform .15s}
 .stk.show>div{opacity:1;transform:none}
-@media (max-width:979px){.stk{top:0}.stk>div{padding-top:calc(9px + env(safe-area-inset-top))}}
+@media (max-width:979px){
+  .stk{top:0}
+  /* เต็มความกว้างจอ ไม่ให้เห็นเนื้อหาเลื่อนผ่านช่องว่างข้างแถบ */
+  .stk>div{left:50%;right:auto;width:100vw;margin-left:-50vw;border-radius:0;padding:calc(9px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 9px max(18px,env(safe-area-inset-left))}
+}
 @media (prefers-reduced-motion:reduce){.stk>div{transition:none}}

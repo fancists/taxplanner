@@ -654,6 +654,14 @@ function update(focusEl){
 }
 /* หัวข้อหมวดลอยค้าง: ตัวหัวการ์ดจริงเลื่อนพ้นจอเมื่อไร แถบชื่อหมวดจะโผล่ด้านบนจนกว่าการ์ดจะหมด */
 let stkIO=null;
+/* ตำแหน่งบนของแถบ: มือถือชิดขอบจอ คอมต่อจากใต้แท็บที่ลอยอยู่ (วัดจริง ไม่ให้มีช่องว่าง) */
+function stkTop(){
+  let t=0;
+  if(!matchMedia('(max-width:979px)').matches){const tb=$('#tabs');t=tb?Math.round(tb.getBoundingClientRect().height)+10-1:86}
+  document.documentElement.style.setProperty('--stk-top',t+'px');
+  return t;
+}
+addEventListener('resize',()=>{stkTop()});
 function stkAttach(card,head,title){
   if(!stkIO||!head)return;
   const t=(title||'').trim();if(!t)return;
@@ -672,7 +680,7 @@ function stkP2(){ /* การ์ดแท็บสรุปผลถูกส�
 function addStickyTitles(){
   if(stkIO){stkIO.disconnect();stkIO=null}
   if(!('IntersectionObserver' in window))return;
-  const top=matchMedia('(max-width:979px)').matches?0:86;
+  const top=stkTop();
   stkIO=new IntersectionObserver(es=>{for(const e of es){
     const bar=e.target._stk;if(bar)bar.classList.toggle('show',!e.isIntersecting&&e.boundingClientRect.height>0&&e.boundingClientRect.top<top+1);
   }},{rootMargin:'-'+(top+1)+'px 0px 0px 0px'});
