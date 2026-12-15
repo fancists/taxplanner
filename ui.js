@@ -8,9 +8,15 @@ function blank(year){
       contr:{amt:0,wht:0,m:'60',act:0},biz:{amt:0,wht:0,m:'60',act:0}},
     ded:{},don:{edu:0,gen:0}};
 }
-let S;
+/* ข้อมูลแยกต่อปีภาษี: YS[ปี] = state ของปีนั้น (KEY เก็บปีที่เปิดอยู่ ใช้ร่วมกับข้อมูลเดิมได้เลย) */
+const YKEY='th-tax-planner-v1-years';
+const NOW_Y=new Date().getFullYear()+543;
+const okS=x=>x&&x.inc&&x.ded&&x.inc.div&&x.inc.fund;
+let S,YS={};
 try{const t=localStorage.getItem(KEY);S=t?JSON.parse(t):null}catch(e){S=null}
-if(!S||!S.inc||!S.ded)S=blank(2569);
+try{const t=localStorage.getItem(YKEY);const o=t?JSON.parse(t):null;if(o&&typeof o==='object')YS=o}catch(e){YS={}}
+if(!okS(S))S=blank(NOW_Y);
+if(!okS(YS[S.year]))YS[S.year]=S;
 /* ย้ายข้อมูลเดิมที่เป็นยอดรวมช่องเดียวมาเป็นรายแถว */
 if(!S.inc.div.rows)S.inc.div.rows=[{n:'',rate:S.inc.div.rate||20,amt:S.inc.div.amt||0}];
 if(!S.inc.fund.rows)S.inc.fund.rows=[{n:'',amt:S.inc.fund.amt||0}];
@@ -36,7 +42,7 @@ function pushSnap(label){
   saveH(H.slice(0,12));
 }
 function autoSnap(){const now=Date.now();if(now-lastAuto<30000)return;lastAuto=now;pushSnap('บันทึกอัตโนมัติ')}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}autoSnap()};
+const save=()=>{YS[S.year]=S;try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(YKEY,JSON.stringify(YS))}catch(e){}autoSnap()};
 addEventListener('pagehide',()=>pushSnap('บันทึกก่อนปิดหน้า'));
 
 /* ---------- helpers ---------- */
@@ -610,8 +616,17 @@ function rebuild(){
   for(let i=0;i<4;i++)$('#p'+i).innerHTML='';
   buildP0();buildP1();buildP2();buildP3();
   const seg=$('#yearSeg');seg.innerHTML='';
-  for(const y of [2569,2568]){
-    seg.append(h('button',{type:'button','aria-pressed':S.year===y,onclick:()=>{if(S.year===y)return;S.year=y;S.campaign=(y===2568);rebuild()}},'ปีภาษี '+y+(y===2569?' (วางแผน)':'')));
+  const years=[NOW_Y,NOW_Y-1];if(!years.includes(S.year))years.push(S.year);
+  years.sort((a,b)=>b-a);
+  for(const y of years){
+    seg.append(h('button',{type:'button','aria-pressed':S.year===y,onclick:()=>{
+      if(S.year===y)return;
+      YS[S.year]=S;const tab=S.tab,dm=S.divMode;
+      let n=YS[y];
+      if(!okS(n)){n=blank(y);if(!n.inc.div.rows)n.inc.div.rows=[{n:'',rate:20,amt:0}]}
+      S=n;S.year=y;S.tab=tab;if(dm)S.divMode=dm;
+      rebuild();save();
+    }},'ปีภาษี '+y+(y===NOW_Y?' (วางแผน)':'')));
   }
   update();showTab();
 }
