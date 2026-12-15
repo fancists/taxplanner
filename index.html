@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tax Planner · วางแผนและคำนวณภาษี ภ.ง.ด.90</title>
+<meta name="description" content="วางแผนและคำนวณภาษีเงินได้บุคคลธรรมดา ตรงกับแบบ ภ.ง.ด.90 ข้อมูลเก็บในเครื่องคุณเท่านั้น">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f6f4ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14201c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tax Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div class="brand"><span class="logo" aria-hidden="true">฿</span><div><b>Tax Planner · ภ.ง.ด.90</b><span>เรียงตามแบบยื่นจริง · ข้อมูลอยู่ในเครื่องนี้เท่านั้น</span></div></div>
+    <div class="seg" role="group" aria-label="ปีภาษี" id="yearSeg"></div>
+    <button class="ghost" id="histBtn" type="button">ประวัติข้อมูล</button>
+    <button class="ghost" id="resetBtn" type="button">เริ่มใหม่</button>
+  </div>
+</header>
+<div class="shell">
+  <main>
+    <div class="banner" id="restoreBar" hidden style="margin-bottom:12px"></div>
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+    <section class="panel" id="p0"></section>
+    <section class="panel" id="p1"></section>
+    <section class="panel" id="p2"></section>
+    <section class="panel" id="p3"></section>
+  </main>
+  <aside class="side"><div class="sticky" id="side"></div></aside>
+</div>
+<button class="bar" id="bar" type="button"></button>
+<footer><b>ประมาณการเพื่อวางแผน ไม่ใช่คำแนะนำด้านภาษี</b> ก่อนยื่นจริงให้ตรวจเงื่อนไขและวงเงินล่าสุดที่ rd.go.th ยังไม่รองรับ: เงินได้ 40(3), การขายอสังหาริมทรัพย์, เครดิตภาษีต่างประเทศ, ข้อ 8–10 ของแบบ และแบบ ภ.ง.ด.91 · ข้อมูลเก็บในเบราว์เซอร์ของเครื่องนี้เท่านั้น ไม่ถูกส่งไปที่ใด</footer>
+<script src="calc.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
