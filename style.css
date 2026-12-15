@@ -3,7 +3,7 @@
   --accent:#3f7d6c; --accent-text:#33695a; --accent-2:#33695a; --accent-soft:#e8f1ed; --accent-ink:#ffffff;
   --gold:#8f6d36; --gold-soft:#f8f1e2;
   --owe:#8f4a3b; --owe-soft:#f8ece8; --warn:#7f6330; --warn-soft:#f8f0dd;
-  --hero:linear-gradient(135deg,#e3eee8 0%,#edf3ef 55%,#f4f6f3 100%); --hero-ink:#24312c; --hero-mute:#5d6e67;
+  --hero:#e6efea; --hero-ink:#24312c; --hero-mute:#5d6e67;
   --res:linear-gradient(135deg,#3d6c60 0%,#4b7d6f 100%);
   --res-owe:linear-gradient(135deg,#94503f 0%,#a76350 100%);
   --shadow:0 1px 2px rgba(36,49,44,.04),0 8px 24px rgba(36,49,44,.06);
@@ -17,7 +17,7 @@
     --accent:#7dbfa9; --accent-text:#7dbfa9; --accent-2:#9ad2bf; --accent-soft:#1c3029; --accent-ink:#0f1f1a;
     --gold:#d8b878; --gold-soft:#322b18;
     --owe:#e0a090; --owe-soft:#352520; --warn:#d8b878; --warn-soft:#322b18;
-    --hero:linear-gradient(135deg,#17251f 0%,#131d19 60%,#101614 100%); --hero-ink:#e4ece8; --hero-mute:#97a8a1;
+    --hero:#15221d; --hero-ink:#e4ece8; --hero-mute:#97a8a1;
     --res:linear-gradient(135deg,#25463c 0%,#2f5a4d 100%);
     --res-owe:linear-gradient(135deg,#5a3226 0%,#6e4132 100%);
     --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.25);
@@ -373,3 +373,8 @@ body{overflow-x:clip}
 
 /* แถบทึบใต้ status bar ของ iPhone (โหมดแอป): กันเนื้อหาที่เลื่อนขึ้นไปโผล่เบลอใต้เวลา/สัญญาณ */
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--hero);z-index:10;pointer-events:none}
+
+/* หัวหน้าเรียบ สีเดียว ไม่มีแสงฟุ้ง/ไล่สี (ดูคมกว่าบนจอ iPhone โดยเฉพาะโหมดมืด) */
+.hero::before,.hero::after{display:none}
+.seg select{border:0;background:transparent;padding:7px 12px;border-radius:999px;cursor:pointer;font-size:14px;color:var(--muted);font-weight:500;min-height:44px;max-width:120px}
+.seg select.on{background:var(--accent);color:var(--accent-ink);font-weight:600}

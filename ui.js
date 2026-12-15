@@ -15,7 +15,12 @@ const okS=x=>x&&x.inc&&x.ded&&x.inc.div&&x.inc.fund;
 let S,YS={};
 try{const t=localStorage.getItem(KEY);S=t?JSON.parse(t):null}catch(e){S=null}
 try{const t=localStorage.getItem(YKEY);const o=t?JSON.parse(t):null;if(o&&typeof o==='object')YS=o}catch(e){YS={}}
-if(!okS(S))S=blank(NOW_Y);
+/* ปีที่เปิดเมื่อเริ่มใช้: ม.ค.–มิ.ย. = ปีที่แล้ว (ช่วงยื่นภาษี) ที่เหลือ = ปีปัจจุบัน (วางแผน)
+   เปิดซ้ำในแท็บเดิม (รีเฟรช) ให้คงปีที่เลือกไว้ */
+const DEF_Y=new Date().getMonth()<6?NOW_Y-1:NOW_Y;
+let sameSession=false;try{sameSession=!!sessionStorage.getItem('tp-sess');sessionStorage.setItem('tp-sess','1')}catch(e){}
+if(!okS(S)){S=blank(DEF_Y)}
+else if(!sameSession&&S.year!==DEF_Y){YS[S.year]=S;S=okS(YS[DEF_Y])?YS[DEF_Y]:blank(DEF_Y)}
 if(!okS(YS[S.year]))YS[S.year]=S;
 /* ย้ายข้อมูลเดิมที่เป็นยอดรวมช่องเดียวมาเป็นรายแถว */
 if(!S.inc.div.rows)S.inc.div.rows=[{n:'',rate:S.inc.div.rate||20,amt:S.inc.div.amt||0}];
@@ -726,17 +731,25 @@ function rebuild(){
   for(let i=0;i<4;i++)$('#p'+i).innerHTML='';
   buildP0();buildP1();buildP2();buildP3();
   const seg=$('#yearSeg');seg.innerHTML='';
-  const years=[NOW_Y,NOW_Y-1];if(!years.includes(S.year))years.push(S.year);
-  years.sort((a,b)=>b-a);
-  for(const y of years){
-    seg.append(h('button',{type:'button','aria-pressed':String(S.year===y),onclick:()=>{
-      if(S.year===y)return;
-      YS[S.year]=S;const tab=S.tab,dm=S.divMode;
-      let n=YS[y];
-      if(!okS(n)){n=blank(y);if(!n.inc.div.rows)n.inc.div.rows=[{n:'',rate:20,amt:0}]}
-      S=n;S.year=y;S.tab=tab;if(dm)S.divMode=dm;
-      rebuild();save();
-    }},'ปีภาษี '+y+(y===NOW_Y?' (วางแผน)':'')));
+  const go=y=>{
+    if(S.year===y)return;
+    YS[S.year]=S;const tab=S.tab,dm=S.divMode;
+    let n=YS[y];
+    if(!okS(n)){n=blank(y)}
+    S=n;S.year=y;S.tab=tab;if(dm)S.divMode=dm;
+    rebuild();save();
+  };
+  const main=[NOW_Y,NOW_Y-1];
+  /* ปีเก่ากว่านั้นที่มีข้อมูลอยู่ในเครื่อง (หรือกำลังเปิดอยู่) รวมไว้ในตัวเลือก "ปีก่อนหน้า" */
+  const older=[...new Set([...Object.keys(YS).map(Number).filter(y=>!main.includes(y)&&hasData(YS[y])),...(main.includes(S.year)?[]:[S.year])])].sort((a,b)=>b-a);
+  for(const y of main){
+    seg.append(h('button',{type:'button','aria-pressed':String(S.year===y),onclick:()=>go(y)},'ปีภาษี '+y+(y===NOW_Y?' (วางแผน)':'')));
+  }
+  if(older.length){
+    const sel=h('select',{'aria-label':'ปีภาษีก่อนหน้า',class:main.includes(S.year)?'':'on',onchange:e=>{const v=Number(e.target.value);if(v)go(v)}},
+      h('option',{value:'',selected:main.includes(S.year)},'ปีก่อนหน้า'),
+      older.map(y=>h('option',{value:y,selected:S.year===y},'ปีภาษี '+y)));
+    seg.append(sel);
   }
   update();showTab();addStickyTitles();
 }
