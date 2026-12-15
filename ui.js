@@ -586,6 +586,7 @@ function openHist(){
     h('div',{class:'hbtns'},
       h('button',{type:'button',class:'mini',onclick:()=>restoreSnap(e)},'กู้คืน'),
       h('button',{type:'button',class:'ghost',style:'padding:4px 12px;font-size:13px',onclick:()=>{const a=loadH().slice();a.splice(i,1);saveH(a);openHist()}},'ลบ')))));
+  box.append(xferBox());
   box.append(h('div',{class:'dctl',style:'margin-top:10px;justify-content:space-between'},
     H.length?h('button',{type:'button',class:'ghost',onclick:()=>{saveH([]);openHist()}},'ล้างประวัติทั้งหมด'):h('span'),
     h('button',{type:'button',class:'btn',onclick:closeHist},'ปิด')));
@@ -594,6 +595,46 @@ function openHist(){
 }
 addEventListener('keydown',ev=>{if(ev.key==='Escape')closeHist()});
 
+/* ย้ายข้อมูลข้ามเครื่อง: คัดลอกเป็นข้อความ แล้ววางในอีกเครื่อง (ไม่ผ่านเซิร์ฟเวอร์) */
+const XP='TAXPLAN1:';
+function exportText(){
+  YS[S.year]=S;
+  const j=JSON.stringify({v:1,cur:S.year,years:YS});
+  return XP+btoa(unescape(encodeURIComponent(j)));
+}
+function importText(t){
+  t=String(t).trim();
+  if(!t.startsWith(XP))throw new Error('ข้อความไม่ถูกต้อง ต้องขึ้นต้นด้วย '+XP);
+  let o;
+  try{o=JSON.parse(decodeURIComponent(escape(atob(t.slice(XP.length).replace(/\s+/g,'')))))}catch(e){throw new Error('อ่านข้อความไม่ได้ ข้อความอาจถูกตัดหรือคัดลอกไม่ครบ')}
+  if(!o||o.v!==1||!o.years||typeof o.years!=='object')throw new Error('รูปแบบข้อมูลไม่ถูกต้อง');
+  const ys=Object.keys(o.years).filter(k=>okS(o.years[k]));
+  if(!ys.length)throw new Error('ไม่พบข้อมูลที่ใช้ได้ในข้อความนี้');
+  pushSnap('ก่อนนำเข้าข้อมูลข้ามเครื่อง');
+  for(const k of ys){const d=o.years[k];d.year=Number(k);if(!d.inc.div.rows)d.inc.div.rows=[{n:'',rate:20,amt:0}];if(!d.inc.fund.rows)d.inc.fund.rows=[{n:'',amt:0}];YS[k]=d}
+  const cur=ys.includes(String(o.cur))?String(o.cur):ys[0];
+  const tab=S.tab;S=YS[cur];S.tab=tab;S.example=false;
+  return ys.length;
+}
+function xferBox(){
+  const out=h('textarea',{class:'txt',rows:3,readonly:true,style:'display:none;width:100%','aria-label':'ข้อมูลที่คัดลอก'});
+  const inp=h('textarea',{class:'txt',rows:3,style:'width:100%','aria-label':'วางข้อมูลจากอีกเครื่อง',placeholder:'วางข้อความที่คัดลอกมาจากอีกเครื่องตรงนี้'});
+  const msg=h('div',{class:'dmsg',style:'margin-top:6px'});
+  const copy=h('button',{type:'button',class:'mini',onclick:()=>{
+    const t=exportText();out.value=t;out.style.display='';out.select();
+    const ok=()=>{msg.className='dmsg';msg.textContent='คัดลอกแล้ว นำไปวางในอีกเครื่อง'};
+    try{navigator.clipboard.writeText(t).then(ok,()=>{msg.textContent='คัดลอกอัตโนมัติไม่ได้ กดคัดลอกข้อความในช่องด้านบนเอง'})}catch(e){msg.textContent='คัดลอกอัตโนมัติไม่ได้ กดคัดลอกข้อความในช่องด้านบนเอง'}
+  }},'คัดลอกข้อมูลทั้งหมด');
+  const imp=h('button',{type:'button',class:'mini',onclick:()=>{
+    if(!inp.value.trim()){msg.className='dmsg warn';msg.textContent='ยังไม่ได้วางข้อความ';return}
+    if(!confirm('ข้อมูลปีที่ตรงกันในเครื่องนี้จะถูกแทนที่ (เก็บสำเนาไว้ในประวัติให้กู้คืนได้) ดำเนินการต่อไหม'))return;
+    try{const n=importText(inp.value);closeHist();hideBar();rebuild();save()}catch(e){msg.className='dmsg warn';msg.textContent=e.message}
+  }},'นำเข้า (แทนที่ปีที่ตรงกัน)');
+  return h('details',{class:'impbox',style:'margin-top:12px'},h('summary',{},'ย้ายข้อมูลข้ามเครื่อง (คัดลอก/วาง)'),
+    h('p',{class:'note',style:'margin:8px 0'},'ข้อความนี้มีตัวเลขรายได้ของคุณทั้งหมด ส่งผ่านช่องทางส่วนตัวเท่านั้น (เช่น แชทกับตัวเอง) และอย่าโพสต์ในที่สาธารณะ'),
+    h('div',{class:'dctl'},copy),out,
+    h('div',{style:'margin-top:10px'},inp),h('div',{class:'dctl',style:'margin-top:6px'},imp),msg);
+}
 /* ---------- shell ---------- */
 const TABS=[['รายได้','กรอกตัวเลข'],['ลดหย่อน','ติ๊กเลือก'],['สรุปผล','ตามแบบ ข้อ 11'],['วางแผน','ลดภาษีเพิ่ม']];
 function goTab(i){S.tab=i;save();showTab();window.scrollTo({top:0,behavior:'smooth'})}
