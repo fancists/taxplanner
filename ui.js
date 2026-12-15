@@ -313,7 +313,7 @@ function itemCard(it){
   const val=h('span',{class:'dval'},'');
   const head=h('label',{class:'dhead',for:'t-'+it.id},tick,box,tIco(ITEM_ICON[it.id]),
     h('span',{class:'dtxt'},h('b',{},it.t),h('small',{},it.d)),
-    h('span',{class:'ln'},'ช่อง '+it.line),RD[it.id]?h('span',{class:'rd'+(RD[it.id][0]==='chk'?' chk':''),title:RD[it.id][1]},RD[it.id][0]==='chk'?'เงื่อนไขไม่ชัด ตรวจเอง':'ตามคู่มือ RD'):null,val);
+    h('span',{class:'ln'},'ช่อง '+it.line),RD[it.id]&&RD[it.id][0]==='chk'?h('span',{class:'rd chk',title:RD[it.id][1]},'เงื่อนไขไม่ชัด ตรวจเอง'):null,val);
   const body=h('div',{class:'dbody'});
   const msg=h('div',{class:'dmsg'});
   const rdn=RD[it.id]?h('div',{class:'rdnote'+(RD[it.id][0]==='chk'?' chk':'')},(RD[it.id][0]==='chk'?'เงื่อนไขไม่ชัด ตรวจเอง · ':'ตามคู่มือ RD · ')+RD[it.id][1]):null;
@@ -348,7 +348,9 @@ function itemCard(it){
     const d=st(),on=!!d.on;
     tick.checked=on;root.classList.toggle('on',on);
     const used=it.id==='pvd'?C.E.pvd:C.E[it.id];
-    val.textContent=on?'฿'+fmt0(used):'';
+    const emptyAmt=on&&it.kind==='amount'&&!(used>0);
+    val.textContent=on?(emptyAmt?'ใส่ยอด':'฿'+fmt0(used)):'';
+    val.classList.toggle('empty',emptyAmt);
     const lim=C.L[it.id];
     if(it.kind==='amount'){
       const w=lim>0?Math.min(100,used/lim*100):0;
