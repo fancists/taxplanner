@@ -477,6 +477,7 @@ function renderP2(){
     b+='<div class="brow"><span>'+lab+'</span><span>'+Math.round(r.rate*100)+'%</span><div class="meter"><i style="width:'+(r.hi===Infinity?Math.min(100,r.amt/Math.max(1,c.net)*100):r.amt/(r.hi-r.lo)*100)+'%"></i></div><span class="r">'+fmt0(r.tax)+'</span></div>';
   }
   $('#sumBr').innerHTML=b+'<p class="note">แถบแสดงสัดส่วนที่เงินได้สุทธิเติมแต่ละขั้น ตัวเลขขวาคือภาษีของขั้นนั้น (บาท)</p>';
+  stkP2();
 }
 
 /* ---------- tab 3 : วางแผน ---------- */
@@ -653,6 +654,21 @@ function update(focusEl){
 }
 /* หัวข้อหมวดลอยค้าง: ตัวหัวการ์ดจริงเลื่อนพ้นจอเมื่อไร แถบชื่อหมวดจะโผล่ด้านบนจนกว่าการ์ดจะหมด */
 let stkIO=null;
+function stkAttach(card,head,title){
+  if(!stkIO||!head)return;
+  const t=(title||'').trim();if(!t)return;
+  const bar=h('div',{class:'stk','aria-hidden':'true'},h('div',{},t));
+  card.prepend(bar);head._stk=bar;stkIO.observe(head);
+}
+function stkP2(){ /* การ์ดแท็บสรุปผลถูกสร้าง innerHTML ใหม่ทุกครั้ง ต้องผูกใหม่ */
+  if(!stkIO)return;
+  document.querySelectorAll('#p2>.card').forEach(c=>{
+    if(c._h){stkIO.unobserve(c._h);c._h=null}
+    c.querySelectorAll(':scope>.stk').forEach(x=>x.remove());
+    const hd=c.querySelector(':scope>h2');
+    if(hd){c._h=hd;stkAttach(c,hd,hd.textContent)}
+  });
+}
 function addStickyTitles(){
   if(stkIO){stkIO.disconnect();stkIO=null}
   if(!('IntersectionObserver' in window))return;
@@ -661,12 +677,10 @@ function addStickyTitles(){
     const bar=e.target._stk;if(bar)bar.classList.toggle('show',!e.isIntersecting&&e.boundingClientRect.height>0&&e.boundingClientRect.top<top+1);
   }},{rootMargin:'-'+(top+1)+'px 0px 0px 0px'});
   document.querySelectorAll('#p0>.card,#p1>.card').forEach(card=>{
-    const hd=card.querySelector(':scope>.chead h2');const ch=card.querySelector(':scope>.chead');
-    if(!hd||!ch)return;
-    const t=(hd.firstChild&&hd.firstChild.textContent||'').trim();if(!t)return;
-    const bar=h('div',{class:'stk','aria-hidden':'true'},h('div',{},t));
-    card.prepend(bar);ch._stk=bar;stkIO.observe(ch);
+    const ch=card.querySelector(':scope>.chead'),hd=ch&&ch.querySelector('h2');
+    if(hd)stkAttach(card,ch,hd.firstChild&&hd.firstChild.textContent);
   });
+  stkP2();
 }
 function rebuild(){
   const sy=window.scrollY;setTimeout(()=>window.scrollTo(0,sy),0);
