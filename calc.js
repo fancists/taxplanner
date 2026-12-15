@@ -177,10 +177,10 @@ function parseTSD(text){
   }
   const data=rows.filter(r=>r.some(x=>x!==''));
   rows.length=0;rows.push(...data);
-  const hi=rows.findIndex(r=>r.some(c=>c.includes('ชื่อย่อหลักทรัพย์')));
+  const hi=rows.findIndex(r=>r.some(c=>c.replace(/\s+/g,'').includes('ชื่อย่อหลักทรัพย์')));
   if(hi<0)return {error:'ไม่พบหัวตาราง "ชื่อย่อหลักทรัพย์" ตรวจว่าคัดลอกแถวหัวตารางมาด้วย'};
-  const H=rows[hi].map(c=>c.replace(/\s+/g,' ').trim()),iName=H.findIndex(c=>c.includes('ชื่อย่อหลักทรัพย์')),iType=H.findIndex(c=>c.includes('ประเภทหลักทรัพย์'));
-  if(iType<0)return {error:'ไม่พบคอลัมน์ "ประเภทหลักทรัพย์" ในหัวตาราง ต้องมีคอลัมน์นี้เพื่อแยกกองทุนออกจากหุ้น'};
+  const H=rows[hi].map(c=>c.replace(/\s+/g,'')),iName=H.findIndex(c=>c.includes('ชื่อย่อหลักทรัพย์')),iType=H.findIndex(c=>c.includes('ประเภทหลักทรัพย์'));
+  if(iType<0)return {error:'ไม่พบคอลัมน์ "ประเภทหลักทรัพย์" ในหัวตาราง ต้องมีคอลัมน์นี้เพื่อแยกกองทุนออกจากหุ้น ถ้าคัดลอกจาก Excel บน iPhone ตารางมักไม่คั่นเป็นคอลัมน์ ให้นำเข้าบนคอมแล้วใช้ "ย้ายข้อมูลข้ามเครื่อง" ใน "ประวัติข้อมูล" หรือใช้ปุ่ม "กรอกเอง"'};
   const FUND=new Set(['07','14','17','18','20']);
   const cols=[];
   H.forEach((h,i)=>{
