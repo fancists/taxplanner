@@ -161,6 +161,36 @@ function calc(s){
 /*CALC-END*/
 
 /*IMPORT-START*/
+/* อ่านตาราง TSD ที่วางมาแบบเซลล์กระจัดกระจาย: หัวตาราง = โทเค็นก่อนแถวข้อมูลแรก, แถวข้อมูล = เลขประเภท 2 หลัก + ชื่อ + เลขผู้เสียภาษี 13 หลัก + วันที่ + เลขทะเบียน แล้วตามด้วยตัวเลข/ข้อความ */
+function flatTSD(text){
+  const T=text.split(/[\t\n\r]+/).map(x=>x.trim()).filter(x=>x!=='');
+  const ns=x=>x.replace(/\s+/g,'');
+  const si=T.findIndex(x=>ns(x)==='ประเภทหลักทรัพย์');if(si<0)return null;
+  const isStart=i=>/^\d{1,2}$/.test(T[i]||'')&&T[i+1]&&!/^[\d.,]+$/.test(T[i+1])&&/^\d{13}$/.test(T[i+2]||'');
+  let first=-1;for(let i=si;i<T.length;i++)if(isStart(i)){first=i;break}
+  if(first<0)return null;
+  const H=T.slice(si,first).map(ns);
+  const iType=H.indexOf('ประเภทหลักทรัพย์'),iName=H.findIndex(c=>c.includes('ชื่อย่อหลักทรัพย์'));
+  if(iType<0||iName<0)return null;
+  const NC=[],TC=[];H.forEach((c,i)=>{if(/^(จำนวน|ภาษีของ)/.test(c))NC.push(i);else if(/^ข้อความ/.test(c))TC.push(i)});
+  const out=[H.slice()];
+  const isNum=x=>/^-?[\d,]*\.?\d+$/.test(x);
+  for(let i=first;i<T.length;){
+    if(!isStart(i))break;
+    const r=new Array(H.length).fill('');r[iType]=T[i];r[iName]=T[i+1];
+    let j=i+3,k=0,last=-1;
+    for(;j<T.length;j++){
+      if(isStart(j)||T[j].startsWith('หมายเหตุ'))break;
+      if(j===i+3||j===i+4){ /* วันที่จ่าย, เลขทะเบียนผู้ถือหุ้น */
+        if(/^\d{2}\/\d{2}\/\d{4}$/.test(T[j])||(/^\d{6,}$/.test(T[j])&&j===i+4))continue}
+      if(isNum(T[j])){if(k<NC.length){r[NC[k]]=T[j];last=NC[k];k++}}
+      else{const t=TC.find(x=>x>last&&r[x]==='');if(t!==undefined)r[t]=T[j]}
+    }
+    out.push(r);i=j;
+    if(T[i]&&T[i].startsWith('หมายเหตุ'))break;
+  }
+  return out;
+}
 /* อ่านตารางรายงานเงินปันผลของ TSD (คัดลอกจาก Excel เป็นแท็บ หรือไฟล์ CSV) หาคอลัมน์จากหัวตาราง */
 function parseTSD(text){
   const delim=text.includes('\t')?'\t':',';
@@ -177,7 +207,11 @@ function parseTSD(text){
   }
   const data=rows.filter(r=>r.some(x=>x!==''));
   rows.length=0;rows.push(...data);
-  const hi=rows.findIndex(r=>r.some(c=>c.replace(/\s+/g,'').includes('ชื่อย่อหลักทรัพย์')));
+  let hi=rows.findIndex(r=>r.some(c=>c.replace(/\s+/g,'').includes('ชื่อย่อหลักทรัพย์')));
+  if(hi>=0&&!rows[hi].some(c=>c.replace(/\s+/g,'').includes('ประเภทหลักทรัพย์'))){
+    /* วางจาก iPhone/มือถือ: เซลล์ถูกแยกด้วยแท็บและขึ้นบรรทัดปนกัน จึงอ่านเป็นลำดับโทเค็นแทน */
+    const F=flatTSD(text);if(F){rows.length=0;rows.push(...F);hi=0}
+  }
   if(hi<0)return {error:'ไม่พบหัวตาราง "ชื่อย่อหลักทรัพย์" ตรวจว่าคัดลอกแถวหัวตารางมาด้วย'};
   const H=rows[hi].map(c=>c.replace(/\s+/g,'')),iName=H.findIndex(c=>c.includes('ชื่อย่อหลักทรัพย์')),iType=H.findIndex(c=>c.includes('ประเภทหลักทรัพย์'));
   if(iType<0)return {error:'ไม่พบคอลัมน์ "ประเภทหลักทรัพย์" ในหัวตาราง ต้องมีคอลัมน์นี้เพื่อแยกกองทุนออกจากหุ้น ถ้าคัดลอกจาก Excel บน iPhone ตารางมักไม่คั่นเป็นคอลัมน์ ให้นำเข้าบนคอมแล้วใช้ "ย้ายข้อมูลข้ามเครื่อง" ใน "ประวัติข้อมูล" หรือใช้ปุ่ม "กรอกเอง"'};
