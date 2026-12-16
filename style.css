@@ -384,3 +384,11 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 @media (display-mode: standalone){
   .hero{padding-top:calc(14px + 48px)}
 }
+/* โหมดแอปบน iPhone: แถบแท็บล่างชิดขอบ/ทับ home indicator กดยาก → เว้นล่างเพิ่ม (มือถือเท่านั้น) */
+@media (display-mode: standalone) and (max-width:979px){
+  :root{--sb:24px}
+  .tabs{padding-bottom:calc(6px + var(--sb))}
+  .bar{bottom:calc(var(--tabh) + var(--sb))}
+  .shell{padding-bottom:calc(var(--tabh) + var(--sb) + 120px)}
+  footer{padding-bottom:calc(var(--tabh) + var(--sb) + 130px)}
+}
