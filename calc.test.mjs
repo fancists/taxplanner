@@ -34,3 +34,6 @@ const fund=`17\tFND\t\n0990000000001\n01/02/2026\t\n1234567890\n${z(24)}\t \t0.0
 {const R=parseTSD('document:\n'+H.join('\n')+'\n'+fake+fund+'หมายเหตุ : x\n');
  assert.equal(R.n,2);assert.deepEqual(R.div,[{n:'AAA',rate:20,amt:1000}]);assert.deepEqual(R.fund,[{n:'FND',amt:500}]);}
 console.log('ok');
+/* ประกันสังคม: เพดานตามปี */
+for(const [y,cap] of [[2568,9000],[2569,10500]]){const q=base();q.year=y;q.ded.sso={on:true,v:12000};assert.equal(calc(q).E.sso,cap)}
+{const q=base();q.ded.sso={on:true,v:10200};assert.equal(calc(q).E.sso,10200)}
