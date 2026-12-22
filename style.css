@@ -393,3 +393,4 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
   footer{padding-bottom:calc(var(--tabh) + var(--sb) + 130px)}
 }
 .ins .t small.shr{display:block;margin-top:4px;color:var(--accent-text);font-weight:600}
+.brow .bamt{display:block;font-size:12px;color:var(--muted)}

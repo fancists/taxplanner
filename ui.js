@@ -481,9 +481,9 @@ function renderP2(){
   for(const r of c.rows){
     if(r.amt<=0&&r.lo>c.net)continue;
     const lab=r.hi===Infinity?'เกิน '+fmt0(r.lo):fmt0(r.lo+(r.lo?1:0))+' – '+fmt0(r.hi);
-    b+='<div class="brow"><span>'+lab+'</span><span>'+Math.round(r.rate*100)+'%</span><div class="meter"><i style="width:'+(r.hi===Infinity?Math.min(100,r.amt/Math.max(1,c.net)*100):r.amt/(r.hi-r.lo)*100)+'%"></i></div><span class="r">'+fmt0(r.tax)+'</span></div>';
+    b+='<div class="brow"><span>'+lab+(r.amt>0?'<small class="bamt">เงินได้ในขั้นนี้ '+fmt0(r.amt)+'</small>':'')+'</span><span>'+Math.round(r.rate*100)+'%</span><div class="meter"><i style="width:'+(r.hi===Infinity?Math.min(100,r.amt/Math.max(1,c.net)*100):r.amt/(r.hi-r.lo)*100)+'%"></i></div><span class="r">'+fmt0(r.tax)+'</span></div>';
   }
-  $('#sumBr').innerHTML=b+'<p class="note">แถบแสดงสัดส่วนที่เงินได้สุทธิเติมแต่ละขั้น ตัวเลขขวาคือภาษีของขั้นนั้น (บาท)</p>';
+  $('#sumBr').innerHTML=b+'<p class="note">แถบแสดงสัดส่วนที่เงินได้สุทธิเติมแต่ละขั้น ตัวเลขขวาคือภาษีของขั้นนั้น (บาท) ใต้ช่วงเงินคือเงินได้สุทธิส่วนที่ตกในขั้นนั้น</p>';
   stkP2();
 }
 
@@ -768,7 +768,7 @@ rebuild();
 if(!hasData(S)&&loadH().length)showBar('พบข้อมูลที่เคยกรอกไว้');
 /* ติดตั้งเป็นแอป: service worker เก็บไฟล์ไว้ใช้ออฟไลน์ (ทำงานเมื่อเปิดผ่าน https) */
 /* เลขเวอร์ชันที่หน้าจอ (ท้ายหน้า) ใช้เช็กว่าแอปที่ติดตั้งโหลดไฟล์ล่าสุดหรือยัง */
-const APP_VER='2026-12-22.3';
+const APP_VER='2026-12-23.1';
 {const f=document.querySelector('footer');if(f)f.append(h('div',{style:'margin-top:8px;opacity:.8'},'เวอร์ชันแอป '+APP_VER))}
 /* ติดตั้งเป็นแอป: service worker เก็บไฟล์ไว้ใช้ออฟไลน์ (ทำงานเมื่อเปิดผ่าน https)
    พอมีเวอร์ชันใหม่เข้ามาแทน จะโหลดหน้าใหม่ให้อัตโนมัติ 1 ครั้ง (ไม่รีโหลดตอนติดตั้งครั้งแรก) */
