@@ -518,10 +518,17 @@ function renderP3(){
     '<div class="plan-hero"><small>เติมสิทธิ์ที่เหลือทุกช่อง ใช้เงินเพิ่ม '+baht(all.spend)+' ประหยัดภาษีได้</small><b>'+baht(all.save)+'</b></div>'+
     (c.marg===0?'<div class="hint">เงินได้สุทธิยังอยู่ในขั้นยกเว้น 150,000 บาทแรก การลดหย่อนเพิ่มจึงยังไม่ลดภาษี</div>':'')+
     '<p class="note">เงินลงทุนเหล่านี้ไม่ใช่ค่าใช้จ่ายที่หายไป เช่น RMF และ Thai ESG ยังเป็นเงินของคุณในรูปกองทุน แต่ต้องถือตามเงื่อนไข ตรวจก่อนซื้อ</p>';
-  let l='<h2>ช่องที่ยังเติมได้</h2><p class="sub">เรียงตามภาษีที่ประหยัดได้มากที่สุด</p>';
+  let l='<h2>ช่องที่ยังเติมได้</h2><p class="sub">เรียงตามภาษีที่ประหยัดได้มากที่สุด แต่ละช่องคำนวณแยกกัน ช่องที่ใช้วงเงินร่วมกันรวมทุกแถวเกินไม่ได้ ยอดรวมด้านบนคำนวณตามวงเงินจริงแล้ว</p>';
   if(!rows.length)l+='<p class="sub">ใช้สิทธิ์ครบทุกช่องในรายการนี้แล้ว</p>';
+  /* ช่องที่ใช้วงเงินรวมกัน: แต่ละแถวคำนวณแยกกัน เติมพร้อมกันได้ไม่เกินวงเงินรวมที่เหลือ */
+  const SHARE=[{ids:['rmf','pen','nsf'],room:500000-(c.E.pvd||0)-c.E.rmf-c.E.pen-c.E.nsf,lab:'วงเงินเกษียณรวม 500,000'},{ids:['life','health'],room:100000-c.E.life-c.E.health,lab:'วงเงินประกันรวม 100,000'}];
+  const NM=Object.fromEntries(PLAN.map(x=>[x[0],x[1]]));
   for(const r of rows){
-    l+='<div class="ins"><div class="t"><b>'+r.name+'</b><small>เติมได้อีก '+baht(r.spend)+' · '+r.note+'</small></div><div class="s"><b>−'+baht(r.save)+'</b><small>ประหยัด '+(r.spend?Math.round(r.save/r.spend*100):0)+'% ของเงินที่ลง</small></div></div>';
+    const g=SHARE.find(q=>q.ids.includes(r.id));
+    let extra='';
+    if(g){const mates=rows.filter(o=>o.id!==r.id&&g.ids.includes(o.id));
+      if(mates.length&&mates.reduce((a,o)=>a+o.spend,r.spend)>g.room+0.5)extra=' · ใช้'+g.lab+'ร่วมกับ '+mates.map(o=>NM[o.id]).join(', ')+' เหลือรวมกันอีก '+baht(Math.max(0,g.room))}
+    l+='<div class="ins"><div class="t"><b>'+r.name+'</b><small>เติมได้อีก '+baht(r.spend)+' · '+r.note+extra+'</small></div><div class="s"><b>−'+baht(r.save)+'</b><small>ประหยัด '+(r.spend?Math.round(r.save/r.spend*100):0)+'% ของเงินที่ลง</small></div></div>';
   }
   $('#planList').innerHTML=l;
 }
@@ -761,7 +768,7 @@ rebuild();
 if(!hasData(S)&&loadH().length)showBar('พบข้อมูลที่เคยกรอกไว้');
 /* ติดตั้งเป็นแอป: service worker เก็บไฟล์ไว้ใช้ออฟไลน์ (ทำงานเมื่อเปิดผ่าน https) */
 /* เลขเวอร์ชันที่หน้าจอ (ท้ายหน้า) ใช้เช็กว่าแอปที่ติดตั้งโหลดไฟล์ล่าสุดหรือยัง */
-const APP_VER='2026-12-22.1';
+const APP_VER='2026-12-22.2';
 {const f=document.querySelector('footer');if(f)f.append(h('div',{style:'margin-top:8px;opacity:.8'},'เวอร์ชันแอป '+APP_VER))}
 /* ติดตั้งเป็นแอป: service worker เก็บไฟล์ไว้ใช้ออฟไลน์ (ทำงานเมื่อเปิดผ่าน https)
    พอมีเวอร์ชันใหม่เข้ามาแทน จะโหลดหน้าใหม่ให้อัตโนมัติ 1 ครั้ง (ไม่รีโหลดตอนติดตั้งครั้งแรก) */
