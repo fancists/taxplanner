@@ -70,16 +70,50 @@ const baht=x=>'฿'+fmt(x);
 const syncs=[];
 let C=null; /* ผลคำนวณล่าสุด */
 
+/* คำนวณนิพจน์ + − × ÷ ( ) แบบ parser เอง ไม่ใช้ eval; ไม่ถูกต้อง → null */
+function evalExpr(x){
+  const t=x.replace(/,/g,'').replace(/[×*]/g,'*').replace(/[÷/]/g,'/').replace(/[−–]/g,'-').replace(/\s+/g,'');
+  if(!/^[0-9.+\-*/()]+$/.test(t))return null;
+  let i=0;
+  const E=()=>{let v=T();while(t[i]==='+'||t[i]==='-'){const o=t[i++],r=T();v=o==='+'?v+r:v-r}return v};
+  const T=()=>{let v=F();while(t[i]==='*'||t[i]==='/'){const o=t[i++],r=F();v=o==='*'?v*r:v/r}return v};
+  const F=()=>{
+    if(t[i]==='-'){i++;return -F()}
+    if(t[i]==='+'){i++;return F()}
+    if(t[i]==='('){i++;const v=E();if(t[i]!==')')throw 0;i++;return v}
+    const m=/^(\d+\.?\d*|\.\d+)/.exec(t.slice(i));if(!m)throw 0;i+=m[0].length;return parseFloat(m[0]);
+  };
+  try{const v=E();return i===t.length&&isFinite(v)?v:null}catch(e){return null}
+}
 function moneyInput(id,get,set,label){
   const inp=h('input',{id,inputmode:'decimal',autocomplete:'off','aria-label':label||undefined});
-  const box=h('div',{class:'money'},h('span',{},'฿'),inp);
-  const show=()=>{const v=get();inp.value=v?Number(v).toLocaleString('en-US',{maximumFractionDigits:2}):''};
+  const res=h('i',{class:'mres','aria-hidden':'true'});
+  const btn=h('button',{type:'button',class:'mcalc','aria-label':'เปิดแป้นพิมพ์เครื่องคิดเลข (บวก ลบ คูณ หาร)'},'+ −');
+  const box=h('div',{class:'money'},h('span',{},'฿'),btn,res,inp);
+  const show=()=>{const v=get();inp.value=v?Number(v).toLocaleString('en-US',{maximumFractionDigits:2}):'';res.textContent=''};
+  let sw=false;
   inp.addEventListener('input',()=>{
-    const t=/^\s*[-−–]/.test(inp.value)?'':inp.value.replace(/[^0-9.]/g,'');
+    const raw=inp.value;
+    if(/[+*\/×÷()]/.test(raw)||/[0-9.]\s*[-−–]/.test(raw)){
+      /* โหมดเครื่องคิดเลข: คำนวณสด เก็บผลลัพธ์ ปล่อยข้อความในช่องไว้จนกว่าจะออกจากช่อง */
+      const v=evalExpr(raw);
+      if(v===null){res.textContent='…';return}
+      const r=Math.max(0,Math.round(v*100)/100);
+      res.textContent='= '+r.toLocaleString('en-US',{maximumFractionDigits:2});
+      S.example=false;set(r);update(inp);return;
+    }
+    res.textContent='';
+    const t=/^\s*[-−–]/.test(raw)?'':raw.replace(/[^0-9.]/g,'');
     S.example=false;set(t===''?0:parseFloat(t)||0);update(inp);
   });
-  inp.addEventListener('blur',show);
-  inp.addEventListener('focus',()=>inp.select());
+  inp.addEventListener('blur',()=>{if(sw)return;inp.inputMode='decimal';btn.textContent='+ −';show()});
+  /* ไม่เลือกทั้งช่องตอนแตะ เพื่อให้แตะแก้เลขเฉพาะหลักได้ (กดค้างเพื่อเลือกทั้งหมดได้) */
+  btn.addEventListener('mousedown',e=>e.preventDefault());
+  btn.addEventListener('click',()=>{
+    const calc=inp.inputMode==='decimal';
+    sw=true;inp.inputMode=calc?'text':'decimal';btn.textContent=calc?'123':'+ −';
+    inp.blur();inp.focus();sw=false;
+  });
   show();
   syncs.push(()=>{if(document.activeElement!==inp)show()});
   return box;
@@ -768,7 +802,7 @@ rebuild();
 if(!hasData(S)&&loadH().length)showBar('พบข้อมูลที่เคยกรอกไว้');
 /* ติดตั้งเป็นแอป: service worker เก็บไฟล์ไว้ใช้ออฟไลน์ (ทำงานเมื่อเปิดผ่าน https) */
 /* เลขเวอร์ชันที่หน้าจอ (ท้ายหน้า) ใช้เช็กว่าแอปที่ติดตั้งโหลดไฟล์ล่าสุดหรือยัง */
-const APP_VER='2026-12-24.1';
+const APP_VER='2026-12-27.1';
 {const f=document.querySelector('footer');if(f)f.append(h('div',{style:'margin-top:8px;opacity:.8'},'เวอร์ชันแอป '+APP_VER))}
 /* ติดตั้งเป็นแอป: service worker เก็บไฟล์ไว้ใช้ออฟไลน์ (ทำงานเมื่อเปิดผ่าน https)
    พอมีเวอร์ชันใหม่เข้ามาแทน จะโหลดหน้าใหม่ให้อัตโนมัติ 1 ครั้ง (ไม่รีโหลดตอนติดตั้งครั้งแรก) */
