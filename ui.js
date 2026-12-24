@@ -557,7 +557,7 @@ function renderSide(){
   const tot=Math.max(1,parts.reduce((x,p)=>x+p[1],0));
   const stack=parts.filter(p=>p[1]>0).map(p=>'<i style="width:'+(p[1]/tot*100)+'%;background:'+p[2]+'"></i>').join('');
   const legend=parts.map(p=>'<div><i style="background:'+p[2]+'"></i><span>'+p[0]+'</span><b>'+fmt0(p[1])+'</b></div>').join('');
-  $('#side').innerHTML='<div class="res '+(owe?'owe':'')+'"><span class="chip">'+label+'</span><div class="big">'+baht(Math.abs(c.diff))+'</div><div class="fm">ปีภาษี '+S.year+' · ข้อ 11 บรรทัด 16</div></div>'+
+  $('#side').innerHTML='<div class="res '+(owe?'owe':'')+'"><span class="chip">'+label+'</span><div class="big">'+baht(Math.abs(c.diff))+'</div><div class="fm">ภาษีทั้งหมดปีนี้ '+baht(c.tax10)+'</div><div class="fm">ปีภาษี '+S.year+' · ข้อ 11 บรรทัด 16</div></div>'+
    '<div class="sidecard"><div class="mini-table">'+
    '<div><span>เงินได้พึงประเมินรวม</span><b>'+fmt(c.T)+'</b></div>'+
    '<div><span>เงินได้สุทธิ <small>(7.)</small></span><b>'+fmt(c.net)+'</b></div>'+
@@ -568,8 +568,8 @@ function renderSide(){
    '<div class="pills"><span>อัตราขั้นสุดท้าย <b>'+Math.round(c.marg*100)+'%</b></span><span>เสียภาษีจริง <b>'+(c.T>0?(c.tax10/c.T*100).toFixed(1):'0.0')+'%</b> ของเงินได้</span></div></div>';
   const bar2=$('#bar');
   bar2.className='bar'+(owe?' owe':'');
-  bar2.innerHTML='<div><small>'+label+'</small><b>'+baht(Math.abs(c.diff))+'</b></div><em>ดูสรุป</em>';
-  const spoken=label+' '+fmt0(Math.abs(c.diff))+' บาท';
+  bar2.innerHTML='<div><small>'+label+'</small><b>'+baht(Math.abs(c.diff))+'</b><small class="tot">ภาษีทั้งหมด '+baht(c.tax10)+'</small></div><em>ดูสรุป</em>';
+  const spoken=label+' '+fmt0(Math.abs(c.diff))+' บาท จากภาษีทั้งหมด '+fmt0(c.tax10)+' บาท';
   bar2.setAttribute('aria-label','ดูสรุปผลภาษี: '+spoken);
   announce(spoken);
 }
@@ -768,7 +768,7 @@ rebuild();
 if(!hasData(S)&&loadH().length)showBar('พบข้อมูลที่เคยกรอกไว้');
 /* ติดตั้งเป็นแอป: service worker เก็บไฟล์ไว้ใช้ออฟไลน์ (ทำงานเมื่อเปิดผ่าน https) */
 /* เลขเวอร์ชันที่หน้าจอ (ท้ายหน้า) ใช้เช็กว่าแอปที่ติดตั้งโหลดไฟล์ล่าสุดหรือยัง */
-const APP_VER='2026-12-23.1';
+const APP_VER='2026-12-24.1';
 {const f=document.querySelector('footer');if(f)f.append(h('div',{style:'margin-top:8px;opacity:.8'},'เวอร์ชันแอป '+APP_VER))}
 /* ติดตั้งเป็นแอป: service worker เก็บไฟล์ไว้ใช้ออฟไลน์ (ทำงานเมื่อเปิดผ่าน https)
    พอมีเวอร์ชันใหม่เข้ามาแทน จะโหลดหน้าใหม่ให้อัตโนมัติ 1 ครั้ง (ไม่รีโหลดตอนติดตั้งครั้งแรก) */
